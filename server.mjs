@@ -13,6 +13,10 @@ import {
 	createWriteToolDefinition,
 } from "./bundle/index.js";
 
+// Win32-OpenSSH's sshd hands its fd state to child OpenSSH programs in this variable. Inherited by
+// an ssh.exe or ssh-keygen.exe that another program (e.g. git) starts with its own pipes, it makes them hang.
+delete process.env.c28fc6f98a2c44abbbd89d6a3037d0d9_POSIX_FD_STATE;
+
 const cwd = os.homedir();
 const shell = process.platform === "win32" ? createPowerShellToolDefinition : createBashToolDefinition;
 const tools = new Map(

@@ -85,12 +85,12 @@ async function connect(pi: ExtensionAPI, host: string, signal?: AbortSignal, pro
 		command: "ssh",
 		args: [...OPTS, "--", host, `node ${server}`],
 		exposure: "codemode",
-		description: `Pi built-in tools running on ${host}`,
+		description: `Pi built-in tools on ${host}, callable only inside codemode scripts`,
 	});
 	// Pi downloads rg/fd for linux, darwin and win32 only.
 	const hint = remote.platform === "freebsd" ? ". grep/find need rg and fd: pkg install ripgrep fd-find" : "";
 	const shell = remote.platform === "win32" ? "powershell" : "bash";
-	return `Pi tools on ${host} (${remote.platform}, Node ${remote.version}): tools.mcp__${name}__{read,edit,write,ls,grep,find,${shell}}${hint}`;
+	return `Pi tools on ${host} (${remote.platform}, Node ${remote.version}), callable only inside codemode scripts, never as direct tool calls: tools.mcp__${name}__{read,edit,write,ls,grep,find,${shell}}${hint}`;
 }
 
 export default function rcExtension(pi: ExtensionAPI) {
@@ -113,7 +113,7 @@ export default function rcExtension(pi: ExtensionAPI) {
 		label: "rc",
 		description:
 			"Connect Pi's read/edit/write/ls/grep/find/bash (powershell on Windows) to an SSH host. " +
-			"Then call them from codemode as tools.mcp__<name>__edit({...}), with the name this returns. " +
+			"They are not tools you can call directly: call them inside codemode scripts as tools.mcp__<name>__edit({...}), with the name this returns. " +
 			"Prefer this over ssh for file work.",
 		parameters: Type.Object({
 			host: Type.String({ description: "SSH destination: host, user@host, or a ~/.ssh/config alias" }),

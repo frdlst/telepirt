@@ -32,6 +32,9 @@ const q = (s: string) => `'${s.replaceAll("'", `'\\''`)}'`;
 
 // Same prefix the built-in powershell tool adds.
 const UTF8 = "try { [Console]::OutputEncoding=[System.Text.Encoding]::UTF8 } catch {}\n";
+// Win32-OpenSSH's sshd hands its fd state to child OpenSSH programs in this variable. Inherited by
+// an ssh.exe or ssh-keygen.exe that another program (e.g. git) starts with its own pipes, it makes them hang.
+const FD_STATE = "Remove-Item env:c28fc6f98a2c44abbbd89d6a3037d0d9_POSIX_FD_STATE -ErrorAction SilentlyContinue\n";
 // cmd.exe (Windows OpenSSH's default shell) can't carry arbitrary text, and -EncodedCommand
 // turns errors into CLIXML. So run a constant, cmd-safe -Command and send the script on stdin.
 const PS_ARGS =
@@ -44,7 +47,7 @@ const PS_STATUS = "\nif (-not $?) { exit 1 }";
 function remoteCommand(host: string, shell: string, command: string) {
 	return shell === "bash"
 		? `${SSH} ${q(host)} ${q(`bash -c ${q(command)}`)}`
-		: `${SSH} ${q(host)} ${q(`${shell} ${PS_ARGS}`)} <<< ${q(UTF8 + command + PS_STATUS)}`;
+		: `${SSH} ${q(host)} ${q(`${shell} ${PS_ARGS}`)} <<< ${q(UTF8 + FD_STATE + command + PS_STATUS)}`;
 }
 
 export default function sshExtension(pi: ExtensionAPI) {
