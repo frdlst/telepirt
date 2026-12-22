@@ -20,7 +20,8 @@ const OPTS = [
 	"-o", "ControlMaster=auto",
 	"-o", "ControlPath=~/.ssh/pi-%C",
 	"-o", "ControlPersist=10m",
-	"-o", "BatchMode=yes",
+	// Prompts would hit the TUI's terminal; forced askpass shows them elsewhere.
+	"-o", `BatchMode=${process.env.SSH_ASKPASS_REQUIRE === "force" ? "no" : "yes"}`,
 	"-o", "ConnectTimeout=10",
 ];
 const SERVER = fileURLToPath(new URL("../server.mjs", import.meta.url));

@@ -6,7 +6,8 @@
  * user's home directory, like the built-in tools start in the session cwd.
  *
  * Connections are multiplexed (one master per host, kept 10 minutes after last use) via
- * command-line options, so ~/.ssh/config needs no changes. Auth must be non-interactive.
+ * command-line options, so ~/.ssh/config needs no changes. Auth must be non-interactive unless
+ * SSH_ASKPASS_REQUIRE=force, in which case ssh asks for passphrases etc. through SSH_ASKPASS.
  */
 
 import {
@@ -22,7 +23,8 @@ const OPTS = [
 	"-o", "ControlMaster=auto",
 	"-o", "ControlPath=~/.ssh/pi-%C",
 	"-o", "ControlPersist=10m",
-	"-o", "BatchMode=yes",
+	// Prompts would hit the TUI's terminal; forced askpass shows them elsewhere.
+	"-o", `BatchMode=${process.env.SSH_ASKPASS_REQUIRE === "force" ? "no" : "yes"}`,
 	"-o", "ConnectTimeout=10",
 ];
 const SSH = `exec ssh ${OPTS.join(" ")} --`;

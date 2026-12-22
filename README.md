@@ -22,7 +22,8 @@ pi install git:github.com/frdlst/telepirt
 
 ## Requirements
 
-- Non-interactive SSH auth (keys or agent). Connections are multiplexed through
+- Non-interactive SSH auth (keys or agent), or `SSH_ASKPASS_REQUIRE=force` with a
+  working `SSH_ASKPASS` for prompts. Connections are multiplexed through
   `~/.ssh/pi-%C` sockets, kept 10 minutes after last use.
 - Node on the remote's `PATH`. Nothing else is installed there.
 - A Node-based local Pi install (managed installer or npm). `/rc` copies that Pi's
